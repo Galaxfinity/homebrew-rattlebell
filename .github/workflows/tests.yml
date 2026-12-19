@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+    inputs:
+      version:
+        description: A release of rattlebell on npm that the formula takes before the tests; empty tests the formula as it is.
+        type: string
+        default: ''
+      sha256:
+        description: The SHA-256 the tarball of that release has to have.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  formula:
+    # A push tests every branch of this repository, so only a pull request from a fork needs a run of its own.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      TAP: galaxfinity/rattlebell
+      FORMULA: galaxfinity/rattlebell/rattlebell
+    steps:
+      # Homebrew/actions has no releases, so the pin is a commit of its branch main. It taps this repository at the
+      # commit of the run.
+      - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main
+      - if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ inputs.sha256 }}
+        run: '"$(brew --repository "$TAP")/scripts/update-formula.sh" "$VERSION" "$SHA256"'
+      # The formula alone: on a whole tap, brew style also holds each shell script to the house style of Homebrew.
+      - run: brew style "$FORMULA"
+      - run: brew audit --strict "$FORMULA"
+      - run: brew install "$FORMULA"
+      - run: brew test "$FORMULA"
