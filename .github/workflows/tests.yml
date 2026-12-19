@@ -40,7 +40,8 @@ jobs:
           VERSION: ${{ inputs.version }}
           SHA256: ${{ inputs.sha256 }}
         run: '"$(brew --repository "$TAP")/scripts/update-formula.sh" "$VERSION" "$SHA256"'
-      - run: brew style "$TAP"
+      # The formula alone: on a whole tap, brew style also holds each shell script to the house style of Homebrew.
+      - run: brew style "$FORMULA"
       - run: brew audit --strict "$FORMULA"
       - run: brew install "$FORMULA"
       - run: brew test "$FORMULA"
