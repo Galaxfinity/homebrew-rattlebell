@@ -1,0 +1,64 @@
+name: Update formula
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A version of rattlebell on npm, such as 1.2.3. Empty takes the latest release.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+# One update at a time; a running one finishes, whatever starts after it.
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      sha256: ${{ steps.release.outputs.sha256 }}
+      changed: ${{ steps.release.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: scripts/update-formula.sh "$VERSION" >> "$GITHUB_OUTPUT"
+
+  # The formula of the new release installs and passes its test on macOS and Linux before the tap takes it.
+  tests:
+    needs: release
+    if: needs.release.outputs.changed == 'true'
+    uses: ./.github/workflows/tests.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+      sha256: ${{ needs.release.outputs.sha256 }}
+
+  commit:
+    needs:
+      - release
+      - tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          VERSION: ${{ needs.release.outputs.version }}
+          SHA256: ${{ needs.release.outputs.sha256 }}
+        # The SHA-256 holds the commit to the tarball the tests installed.
+        run: |
+          scripts/update-formula.sh "$VERSION" "$SHA256"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --message "rattlebell $VERSION" Formula/rattlebell.rb
+          git push
