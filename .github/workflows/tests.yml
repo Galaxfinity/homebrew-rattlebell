@@ -29,8 +29,8 @@ jobs:
           - ubuntu-latest
     runs-on: ${{ matrix.os }}
     env:
-      TAP: galaxfinity/rattlebell
-      FORMULA: galaxfinity/rattlebell/rattlebell
+      TAP: rattlebell/rattlebell
+      FORMULA: rattlebell/rattlebell/rattlebell
     steps:
       # Homebrew/actions has no releases, so the pin is a commit of its branch main. It taps this repository at the
       # commit of the run.
