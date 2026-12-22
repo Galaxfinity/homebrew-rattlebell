@@ -5,7 +5,7 @@ The Homebrew tap of rattlebell, the security-first package manager of the langua
 ## Install
 
 ```sh
-brew install galaxfinity/rattlebell/rattlebell
+brew install rattlebell/rattlebell/rattlebell
 ```
 
 The formula installs the npm package [`rattlebell`](https://www.npmjs.com/package/rattlebell) with the Node.js of Homebrew, and gives the commands `bell`, `b`, and `rattlebell`, which are the same. Check the install:
@@ -26,7 +26,7 @@ The workflow `Update formula` sets both. It runs each hour and asks npm for the 
 2. installs the formula with the new values on macOS and on Linux, and runs its test;
 3. commits the formula to `main` as `rattlebell <version>`, when both passed.
 
-So a publish to npm reaches the tap within the hour, with no step by hand. A prerelease such as `1.2.3-beta.1` is never taken, and neither is a version older than the one of the formula.
+So a publish to npm reaches the tap with no step by hand, though GitHub may start a scheduled run hours late. A prerelease such as `1.2.3-beta.1` is never taken, and neither is a version older than the one of the formula.
 
 To update without the wait, or to set a certain version, start the workflow by hand: Actions, `Update formula`, Run workflow, with the version or with the field left empty for the latest.
 
