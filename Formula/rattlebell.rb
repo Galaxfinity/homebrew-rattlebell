@@ -1,8 +1,8 @@
 class Rattlebell < Formula
   desc "Package manager of the language Rattle"
   homepage "https://rattlebell.com"
-  url "https://registry.npmjs.org/rattlebell/-/rattlebell-0.4.0.tgz"
-  sha256 "d8ec6d08163b9270895231c0bf6811af5ac0fc87ef951d1382a7533562dd4c03"
+  url "https://registry.npmjs.org/rattlebell/-/rattlebell-0.6.0.tgz"
+  sha256 "32f6f449861dd048bef86ffc6dbb4ba00507c9b15b6f865f5a119169ee8164eb"
   license "Apache-2.0"
 
   depends_on "node"
