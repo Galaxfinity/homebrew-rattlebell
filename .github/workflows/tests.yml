@@ -13,6 +13,10 @@ on:
         description: The SHA-256 the tarball of that release has to have.
         type: string
         default: ''
+      skip-macos:
+        description: Test on Linux alone.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,9 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - macos-latest
-          - ubuntu-latest
+        os: ${{ fromJSON(inputs.skip-macos && '["ubuntu-latest"]' || '["macos-latest", "ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
       TAP: rattlebell/rattlebell

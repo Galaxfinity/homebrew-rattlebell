@@ -28,7 +28,7 @@ The workflow `Update formula` sets both. It runs each hour and asks npm for the 
 
 So a publish to npm reaches the tap with no step by hand, though GitHub may start a scheduled run hours late. A prerelease such as `1.2.3-beta.1` is never taken, and neither is a version older than the one of the formula.
 
-To update without the wait, or to set a certain version, start the workflow by hand: Actions, `Update formula`, Run workflow, with the version or with the field left empty for the latest.
+To update without the wait, or to set a certain version, start the workflow by hand: Actions, `Update formula`, Run workflow, with the version or with the field left empty for the latest. When GitHub has no free macOS runner, tick `skip-macos` there: the formula is then tested on Linux alone.
 
 GitHub stops the hourly runs of a repository that saw no commit for 60 days, and says so by mail. Enable the workflow again under Actions then; a start by hand works either way.
 

@@ -9,6 +9,10 @@ on:
         description: A version of rattlebell on npm, such as 1.2.3. Empty takes the latest release.
         type: string
         default: ''
+      skip-macos:
+        description: Skip the test on macOS, for when GitHub has no free macOS runner.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +38,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: scripts/update-formula.sh "$VERSION" >> "$GITHUB_OUTPUT"
 
-  # The formula of the new release installs and passes its test on macOS and Linux before the tap takes it.
+  # The formula of the new release installs and passes its test on macOS and Linux before the tap takes it. Only a start
+  # by hand can skip macOS.
   tests:
     needs: release
     if: needs.release.outputs.changed == 'true'
@@ -42,6 +47,8 @@ jobs:
     with:
       version: ${{ needs.release.outputs.version }}
       sha256: ${{ needs.release.outputs.sha256 }}
+      # A scheduled run has no inputs, and an empty value is no boolean.
+      skip-macos: ${{ inputs.skip-macos || false }}
 
   commit:
     needs:
